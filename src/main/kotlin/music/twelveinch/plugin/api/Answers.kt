@@ -17,6 +17,8 @@ import music.twelveinch.plugin.api.PluginContract.KEY_NAME
 import music.twelveinch.plugin.api.PluginContract.KEY_SIGNED_IN
 import music.twelveinch.plugin.api.PluginContract.KEY_STREAM
 import music.twelveinch.plugin.api.PluginContract.KEY_SYNCING
+import music.twelveinch.plugin.api.PluginContract.KEY_SYNC_ERROR
+import music.twelveinch.plugin.api.PluginContract.KEY_SYNC_ERROR_MESSAGE
 import music.twelveinch.plugin.api.PluginContract.KEY_TOTAL
 import music.twelveinch.plugin.api.PluginContract.KEY_URI
 
@@ -45,7 +47,11 @@ internal object Answers {
         putBoolean(KEY_SYNCING, status.syncing)
         putInt(KEY_DONE, status.done)
         putInt(KEY_TOTAL, status.total)
-        status.error?.let { putError(it) }
+        // Its own keys: under KEY_ERROR, the status itself would read as a failed call.
+        status.error?.let {
+            putString(KEY_SYNC_ERROR, it.code)
+            putString(KEY_SYNC_ERROR_MESSAGE, it.message)
+        }
         putStringArray(KEY_DOWNLOADING, status.downloading.toTypedArray())
         putLong(KEY_DOWNLOAD_DONE, status.downloadDone)
         putLong(KEY_DOWNLOAD_TOTAL, status.downloadTotal)
@@ -56,7 +62,7 @@ internal object Answers {
         syncing = bundle.getBoolean(KEY_SYNCING, false),
         done = bundle.getInt(KEY_DONE, 0),
         total = bundle.getInt(KEY_TOTAL, 0),
-        error = error(bundle),
+        error = bundle.getString(KEY_SYNC_ERROR)?.let { PluginError(it, bundle.getString(KEY_SYNC_ERROR_MESSAGE).orEmpty()) },
         downloading = bundle.getStringArray(KEY_DOWNLOADING)?.toSet().orEmpty(),
         downloadDone = bundle.getLong(KEY_DOWNLOAD_DONE, 0),
         downloadTotal = bundle.getLong(KEY_DOWNLOAD_TOTAL, 0),

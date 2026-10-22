@@ -61,7 +61,7 @@ not users) instead of throwing: most exceptions can't cross Binder.
 | method | arg | answer |
 |---|---|---|
 | `info` | | `api_version` (int, 1), `name`, `capabilities` (string array: `download`), `signed_in` (boolean) |
-| `status` | | `generation` (long, changes with every catalog change), `syncing`, `done`, `total` (ints), `error`/`error_message` if the last sync failed, and downloads: `downloading` (string array of keys), `download_done`, `download_total` (longs) |
+| `status` | | `generation` (long, changes with every catalog change), `syncing`, `done`, `total` (ints), `sync_error`/`sync_error_message` if the last sync failed (not `error`, which would make the status a failed call), and downloads: `downloading` (string array of keys), `download_done`, `download_total` (longs) |
 | `refresh` | | empty; starts a sync, or queues one after the running one |
 | `resolve` | track key | a stream to play now, see below |
 | `download` | album or track key | empty; starts downloading it, see below. Only with the `download` capability |

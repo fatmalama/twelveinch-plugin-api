@@ -41,7 +41,7 @@ object PluginContract {
     const val METHOD_INFO = "info"
     /**
      * Arg: none. Answer: [KEY_GENERATION], [KEY_SYNCING], [KEY_DONE],
-     * [KEY_TOTAL], [KEY_ERROR] if the last sync failed, and
+     * [KEY_TOTAL], [KEY_SYNC_ERROR] if the last sync failed, and
      * [KEY_DOWNLOADING], [KEY_DOWNLOAD_DONE], [KEY_DOWNLOAD_TOTAL].
      */
     const val METHOD_STATUS = "status"
@@ -82,6 +82,13 @@ object PluginContract {
     /** An error code (the ERROR_ constants); with [KEY_ERROR_MESSAGE], in any answer that failed. */
     const val KEY_ERROR = "error"
     const val KEY_ERROR_MESSAGE = "error_message"
+    /**
+     * In `status`: why the plugin's last sync failed, an error code, with
+     * [KEY_SYNC_ERROR_MESSAGE]. Not [KEY_ERROR], which would make the status
+     * itself a failed call.
+     */
+    const val KEY_SYNC_ERROR = "sync_error"
+    const val KEY_SYNC_ERROR_MESSAGE = "sync_error_message"
     /** [STREAM_REMOTE] or [STREAM_SERVED]. */
     const val KEY_STREAM = "stream"
     const val KEY_URI = "uri"
