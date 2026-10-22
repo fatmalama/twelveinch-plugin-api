@@ -4,12 +4,12 @@ import android.os.Bundle
 import music.twelveinch.plugin.api.PluginContract.KEY_API_VERSION
 import music.twelveinch.plugin.api.PluginContract.KEY_CAPABILITIES
 import music.twelveinch.plugin.api.PluginContract.KEY_DONE
-import music.twelveinch.plugin.api.PluginContract.KEY_DOWNLOAD_KIND
+import music.twelveinch.plugin.api.PluginContract.KEY_DOWNLOADING
+import music.twelveinch.plugin.api.PluginContract.KEY_DOWNLOAD_DONE
+import music.twelveinch.plugin.api.PluginContract.KEY_DOWNLOAD_TOTAL
 import music.twelveinch.plugin.api.PluginContract.KEY_ERROR
 import music.twelveinch.plugin.api.PluginContract.KEY_ERROR_MESSAGE
 import music.twelveinch.plugin.api.PluginContract.KEY_EXPIRES_AT
-import music.twelveinch.plugin.api.PluginContract.KEY_FILE_NAME
-import music.twelveinch.plugin.api.PluginContract.KEY_FORMAT
 import music.twelveinch.plugin.api.PluginContract.KEY_GENERATION
 import music.twelveinch.plugin.api.PluginContract.KEY_HEADERS
 import music.twelveinch.plugin.api.PluginContract.KEY_LIVE
@@ -46,6 +46,9 @@ internal object Answers {
         putInt(KEY_DONE, status.done)
         putInt(KEY_TOTAL, status.total)
         status.error?.let { putError(it) }
+        putStringArray(KEY_DOWNLOADING, status.downloading.toTypedArray())
+        putLong(KEY_DOWNLOAD_DONE, status.downloadDone)
+        putLong(KEY_DOWNLOAD_TOTAL, status.downloadTotal)
     }
 
     fun status(bundle: Bundle) = PluginStatus(
@@ -54,6 +57,9 @@ internal object Answers {
         done = bundle.getInt(KEY_DONE, 0),
         total = bundle.getInt(KEY_TOTAL, 0),
         error = error(bundle),
+        downloading = bundle.getStringArray(KEY_DOWNLOADING)?.toSet().orEmpty(),
+        downloadDone = bundle.getLong(KEY_DOWNLOAD_DONE, 0),
+        downloadTotal = bundle.getLong(KEY_DOWNLOAD_TOTAL, 0),
     )
 
     fun resolved(stream: ResolvedStream) = Bundle().apply {
@@ -79,22 +85,6 @@ internal object Answers {
             else -> throw PluginException(PluginContract.ERROR_REFUSED, "Unknown stream kind $kind")
         }
     }
-
-    fun download(download: PluginDownload) = Bundle().apply {
-        putString(KEY_URI, download.url)
-        putString(KEY_DOWNLOAD_KIND, download.kind)
-        putBundle(KEY_HEADERS, headers(download.headers))
-        putString(KEY_FILE_NAME, download.fileName)
-        putString(KEY_FORMAT, download.format)
-    }
-
-    fun download(bundle: Bundle) = PluginDownload(
-        url = bundle.getString(KEY_URI) ?: throw PluginException(PluginContract.ERROR_REFUSED, "No uri in the answer"),
-        kind = bundle.getString(KEY_DOWNLOAD_KIND).orEmpty(),
-        headers = headers(bundle.getBundle(KEY_HEADERS)),
-        fileName = bundle.getString(KEY_FILE_NAME).orEmpty(),
-        format = bundle.getString(KEY_FORMAT).orEmpty(),
-    )
 
     fun error(error: PluginError) = Bundle().apply { putError(error) }
 

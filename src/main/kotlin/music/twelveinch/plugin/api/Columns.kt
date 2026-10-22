@@ -27,12 +27,14 @@ object Columns {
     const val SAMPLE_RATE = "sample_rate"
     const val SIZE_BYTES = "size_bytes"
     const val MUSICBRAINZ_RECORDING = "musicbrainz_recording"
+    /** 1 if downloaded, else 0. */
+    const val DOWNLOADED = "downloaded"
 
     val ALBUMS: Array<String> = arrayOf(KEY, TITLE, ARTIST_KEY, ARTIST_NAME, YEAR, GENRE, COVER, ADDED_AT)
 
     val TRACKS: Array<String> = arrayOf(
         KEY, TITLE, ARTIST_KEY, ARTIST_NAME, ALBUM_KEY, ALBUM_TITLE, TRACK_NUMBER, DISC_NUMBER, DURATION_MS,
-        GENRE, YEAR, ADDED_AT, FORMAT, BITRATE, SAMPLE_RATE, SIZE_BYTES, COVER, MUSICBRAINZ_RECORDING,
+        GENRE, YEAR, ADDED_AT, FORMAT, BITRATE, SAMPLE_RATE, SIZE_BYTES, COVER, MUSICBRAINZ_RECORDING, DOWNLOADED,
     )
 
     fun values(album: PluginAlbum): Array<Any?> = with(album) {
@@ -43,6 +45,7 @@ object Columns {
         arrayOf(
             key, title, artistKey, artistName, albumKey, albumTitle, trackNumber, discNumber, durationMs,
             genre, year, addedAt, format, bitrate, sampleRate, sizeBytes, cover, musicBrainzRecording,
+            if (downloaded) 1L else 0L,
         )
     }
 
@@ -76,6 +79,7 @@ object Columns {
         sizeBytes = row.long(SIZE_BYTES) ?: 0,
         cover = row.string(COVER).orEmpty(),
         musicBrainzRecording = row.string(MUSICBRAINZ_RECORDING).orEmpty(),
+        downloaded = (row.long(DOWNLOADED) ?: 0) != 0L,
     )
 }
 

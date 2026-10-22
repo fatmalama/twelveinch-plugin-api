@@ -25,7 +25,7 @@ class ColumnsTest {
             key = "t1", title = "Song", artistKey = "b1", artistName = "Band", albumKey = "a1", albumTitle = "Album",
             trackNumber = 3, discNumber = 2, durationMs = 241_000, genre = "Ambient; Drone", year = 2024,
             addedAt = 1_700_000_000_000, format = "MP3", bitrate = 128_000, sampleRate = 44_100, sizeBytes = 3_900_000,
-            cover = "", musicBrainzRecording = "0a1b",
+            cover = "", musicBrainzRecording = "0a1b", downloaded = true,
         )
         assertEquals(Columns.TRACKS.size, Columns.values(track).size)
         assertEquals(track, Columns.track(row(Columns.TRACKS, Columns.values(track))))
@@ -49,7 +49,7 @@ class ColumnsTest {
             listOf(
                 "key", "title", "artist_key", "artist_name", "album_key", "album_title", "track_number", "disc_number",
                 "duration_ms", "genre", "year", "added_at", "format", "bitrate", "sample_rate", "size_bytes", "cover",
-                "musicbrainz_recording",
+                "musicbrainz_recording", "downloaded",
             ),
             Columns.TRACKS.toList(),
         )

@@ -44,6 +44,12 @@ data class PluginTrack(
     /** Its own cover, if it has one apart from its album's. */
     val cover: String = "",
     val musicBrainzRecording: String = "",
+    /**
+     * Downloaded to the plugin's storage: it plays offline (`resolve`
+     * serves the file), and the host counts it as a copy on the device.
+     * [format] and the rest then describe the download.
+     */
+    val downloaded: Boolean = false,
 )
 
 /** What `info` answers. */
@@ -55,13 +61,21 @@ data class PluginInfo(
     val signedIn: Boolean,
 )
 
-/** What `status` answers. [error] is why the last sync failed, or null. */
+/**
+ * What `status` answers. [error] is why the last sync failed, or null.
+ * [downloading] are the album and track keys being downloaded or waiting
+ * to be, as `download` was asked for them; [downloadDone] of
+ * [downloadTotal] is how far along all of them are, in the plugin's units.
+ */
 data class PluginStatus(
     val generation: Long,
     val syncing: Boolean = false,
     val done: Int = 0,
     val total: Int = 0,
     val error: PluginError? = null,
+    val downloading: Set<String> = emptySet(),
+    val downloadDone: Long = 0,
+    val downloadTotal: Long = 0,
 )
 
 /** An error [code] (`PluginContract.ERROR_*`) and a message for logs, not for the user. */
@@ -104,13 +118,3 @@ sealed interface ResolvedStream {
         override val live: Boolean = false,
     ) : ResolvedStream
 }
-
-/** What `download` answers: [url] to GET with [headers], a zip of an album or one file. */
-data class PluginDownload(
-    val url: String,
-    val kind: String,
-    val headers: Map<String, String> = emptyMap(),
-    /** A name for the file or the album's folder; empty to let the host choose. */
-    val fileName: String = "",
-    val format: String = "",
-)

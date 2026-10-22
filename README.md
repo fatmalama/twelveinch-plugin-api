@@ -61,10 +61,11 @@ not users) instead of throwing: most exceptions can't cross Binder.
 | method | arg | answer |
 |---|---|---|
 | `info` | | `api_version` (int, 1), `name`, `capabilities` (string array: `download`), `signed_in` (boolean) |
-| `status` | | `generation` (long, changes with every catalog change), `syncing`, `done`, `total` (ints), and `error`/`error_message` if the last sync failed |
+| `status` | | `generation` (long, changes with every catalog change), `syncing`, `done`, `total` (ints), `error`/`error_message` if the last sync failed, and downloads: `downloading` (string array of keys), `download_done`, `download_total` (longs) |
 | `refresh` | | empty; starts a sync, or queues one after the running one |
 | `resolve` | track key | a stream to play now, see below |
-| `download` | album or track key | `uri`, `download_kind` (`zip` or `file`), `headers` (Bundle), `file_name`, `format`; only with the `download` capability |
+| `download` | album or track key | empty; starts downloading it, see below. Only with the `download` capability |
+| `remove_download` | album or track key | empty; deletes its download or cancels it. Only with the `download` capability |
 
 After any change to the status or the catalog, the provider calls
 `notifyChange(content://<authority>/)`.
@@ -85,7 +86,8 @@ or sort. Columns a plugin leaves out read as their defaults (0, empty, disc
 - **tracks:** `key`, `title`, `artist_key`, `artist_name`, `album_key`,
   `album_title`, `track_number`, `disc_number`, `duration_ms`, `genre`
   (several separated by `; `), `year`, `added_at`, `format`, `bitrate`,
-  `sample_rate`, `size_bytes`, `cover`, `musicbrainz_recording`
+  `sample_rate`, `size_bytes`, `cover`, `musicbrainz_recording`,
+  `downloaded` (1 or 0)
 
 Keys are the plugin's own strings (at most 1024 characters), never changed
 or reused. Times are ms since the epoch. `cover` is an http(s) URL, a
@@ -118,10 +120,23 @@ requests. Any other scheme, `file://` included, is refused.
 
 ### Downloads
 
-`download` gives a URL to GET (with `headers`): a zip of an album
-(`download_kind` = `zip`) or one file (`file`). `file_name` names the
-file or the album's folder and can't be a path; `format` says what's in it
-("FLAC"). The host saves it into its own library.
+A plugin with the `download` capability downloads into its own storage,
+and the host asks it to (`download`, an album's key or a track's) or to
+delete one (`remove_download`). Both answer at once; the work goes on in
+the plugin, which:
+- lists what it's working on in `status` (`downloading`: the keys as
+  they were asked for, until they're done or cancelled) with how far
+  along all of it is (`download_done` of `download_total`, in its own
+  units), and calls `notifyChange` as that changes;
+- marks each finished track `downloaded` (a new `generation`), with its
+  `format`, `bitrate` and the rest describing the download;
+- answers `resolve` for a downloaded track with a `served` stream of the
+  file (`ParcelFileDescriptor.open`: seekable, with a size, and offline).
+
+The host counts a downloaded track as a copy on the device. Where the
+files go, which quality, and downloading everything are the plugin's own
+settings, in its settings activity. The files live and die with the
+plugin: uninstalling it, or clearing its data, deletes them.
 
 ## Building and testing
 

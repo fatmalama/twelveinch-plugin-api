@@ -56,8 +56,18 @@ abstract class MusicPluginProvider : ContentProvider() {
     /** A stream to play track [trackKey] from now; throw [PluginException] with `ERROR_NOT_FOUND` for an unknown key. */
     abstract fun resolve(trackKey: String): ResolvedStream
 
-    /** Where to download album or track [key]; only with [PluginContract.CAPABILITY_DOWNLOAD]. */
-    open fun download(key: String): PluginDownload =
+    /**
+     * Starts downloading album or track [key] to the plugin's storage, or
+     * queues it, and returns at once; only with
+     * [PluginContract.CAPABILITY_DOWNLOAD]. Report progress in [status]
+     * and each track done as `downloaded`, and call [notifyChanged] as
+     * they change.
+     */
+    open fun download(key: String): Unit =
+        throw PluginException(PluginContract.ERROR_UNSUPPORTED, "No downloads")
+
+    /** Deletes album or track [key]'s download, or cancels it, and returns at once. */
+    open fun removeDownload(key: String): Unit =
         throw PluginException(PluginContract.ERROR_UNSUPPORTED, "No downloads")
 
     /** Tells the host the status or the catalog changed. */
@@ -89,7 +99,8 @@ abstract class MusicPluginProvider : ContentProvider() {
                 PluginContract.METHOD_STATUS -> Answers.status(status())
                 PluginContract.METHOD_REFRESH -> Bundle().also { refresh() }
                 PluginContract.METHOD_RESOLVE -> Answers.resolved(Checks.resolved(resolve(Checks.key(arg.orEmpty())), authority))
-                PluginContract.METHOD_DOWNLOAD -> Answers.download(Checks.download(download(Checks.key(arg.orEmpty()))))
+                PluginContract.METHOD_DOWNLOAD -> Bundle().also { download(Checks.key(arg.orEmpty())) }
+                PluginContract.METHOD_REMOVE_DOWNLOAD -> Bundle().also { removeDownload(Checks.key(arg.orEmpty())) }
                 else -> throw PluginException(PluginContract.ERROR_UNSUPPORTED, "No method $method")
             }
         } catch (e: PluginException) {

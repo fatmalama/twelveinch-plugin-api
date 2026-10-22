@@ -39,16 +39,28 @@ object PluginContract {
     // call() methods.
     /** Arg: none. Answer: [KEY_API_VERSION], [KEY_NAME], [KEY_CAPABILITIES], [KEY_SIGNED_IN]. */
     const val METHOD_INFO = "info"
-    /** Arg: none. Answer: [KEY_GENERATION], [KEY_SYNCING], [KEY_DONE], [KEY_TOTAL], and [KEY_ERROR] if the last sync failed. */
+    /**
+     * Arg: none. Answer: [KEY_GENERATION], [KEY_SYNCING], [KEY_DONE],
+     * [KEY_TOTAL], [KEY_ERROR] if the last sync failed, and
+     * [KEY_DOWNLOADING], [KEY_DOWNLOAD_DONE], [KEY_DOWNLOAD_TOTAL].
+     */
     const val METHOD_STATUS = "status"
     /** Arg: none. Starts a sync (or queues one after the running one) and answers at once. */
     const val METHOD_REFRESH = "refresh"
     /** Arg: a track's key. Answer: a stream to play now (see [ResolvedStream]). */
     const val METHOD_RESOLVE = "resolve"
-    /** Arg: an album's or a track's key. Answer: where to download it (see [PluginDownload]); only with [CAPABILITY_DOWNLOAD]. */
+    /**
+     * Arg: an album's or a track's key. Starts downloading it to the
+     * plugin's own storage, or queues it, and answers at once (empty);
+     * progress is in `status`, and each track done is `downloaded` in the
+     * catalog (a new generation). Only with [CAPABILITY_DOWNLOAD].
+     */
     const val METHOD_DOWNLOAD = "download"
+    /** Arg: an album's or a track's key. Deletes its download (or cancels it) and answers at once (empty). Only with [CAPABILITY_DOWNLOAD]. */
+    const val METHOD_REMOVE_DOWNLOAD = "remove_download"
 
     // Capabilities, in KEY_CAPABILITIES.
+    /** It downloads to its own storage ([METHOD_DOWNLOAD], [METHOD_REMOVE_DOWNLOAD]), and serves what it downloaded. */
     const val CAPABILITY_DOWNLOAD = "download"
 
     // Answer keys.
@@ -62,6 +74,11 @@ object PluginContract {
     const val KEY_SYNCING = "syncing"
     const val KEY_DONE = "done"
     const val KEY_TOTAL = "total"
+    /** A string array: the album and track keys being downloaded or waiting to be, as `download` was asked for them. */
+    const val KEY_DOWNLOADING = "downloading"
+    /** Of everything [KEY_DOWNLOADING] lists, how far along, in the plugin's own units (bytes, tracks). */
+    const val KEY_DOWNLOAD_DONE = "download_done"
+    const val KEY_DOWNLOAD_TOTAL = "download_total"
     /** An error code (the ERROR_ constants); with [KEY_ERROR_MESSAGE], in any answer that failed. */
     const val KEY_ERROR = "error"
     const val KEY_ERROR_MESSAGE = "error_message"
@@ -74,16 +91,9 @@ object PluginContract {
     const val KEY_EXPIRES_AT = "expires_at"
     /** True for a live stream: no seeks and no range requests. */
     const val KEY_LIVE = "live"
-    /** [DOWNLOAD_ZIP] or [DOWNLOAD_FILE]. */
-    const val KEY_DOWNLOAD_KIND = "download_kind"
-    const val KEY_FILE_NAME = "file_name"
-    /** What's in the download, as a codec or container name ("FLAC"). */
-    const val KEY_FORMAT = "format"
 
     const val STREAM_REMOTE = "remote"
     const val STREAM_SERVED = "served"
-    const val DOWNLOAD_ZIP = "zip"
-    const val DOWNLOAD_FILE = "file"
 
     // Error codes.
     /** Not signed in, or the sign-in stopped working: the user should open the settings activity. */

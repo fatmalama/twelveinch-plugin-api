@@ -46,8 +46,15 @@ class PluginClient(private val resolver: ContentResolver, val authority: String)
     fun resolve(trackKey: String): ResolvedStream =
         Checks.resolved(Answers.resolved(call(PluginContract.METHOD_RESOLVE, Checks.key(trackKey))), authority)
 
-    fun download(key: String): PluginDownload =
-        Checks.download(Answers.download(call(PluginContract.METHOD_DOWNLOAD, Checks.key(key))))
+    /** Asks the plugin to download album or track [key]; it answers at once, and its status follows the download. */
+    fun download(key: String) {
+        call(PluginContract.METHOD_DOWNLOAD, Checks.key(key))
+    }
+
+    /** Asks the plugin to delete album or track [key]'s download, or cancel it. */
+    fun removeDownload(key: String) {
+        call(PluginContract.METHOD_REMOVE_DOWNLOAD, Checks.key(key))
+    }
 
     private fun call(method: String, arg: String? = null): Bundle {
         val answer = withClient { it.call(method, arg, null) }

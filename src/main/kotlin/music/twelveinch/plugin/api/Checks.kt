@@ -32,19 +32,6 @@ object Checks {
         return stream
     }
 
-    /** [download], if it's an http(s) URL of a known kind with headers it may send. */
-    fun download(download: PluginDownload): PluginDownload {
-        httpUrl(download.url)
-        headers(download.headers)
-        if (download.kind != PluginContract.DOWNLOAD_ZIP && download.kind != PluginContract.DOWNLOAD_FILE) {
-            refuse("Unknown download kind ${download.kind}")
-        }
-        if ('/' in download.fileName || '\\' in download.fileName || download.fileName == "." || download.fileName == "..") {
-            refuse("A file name can't be a path")
-        }
-        return download
-    }
-
     /** [key], if it can be a catalog key: not blank, and short enough to be one. */
     fun key(key: String): String {
         if (key.isBlank()) refuse("Blank key")

@@ -70,16 +70,6 @@ class ChecksTest {
     }
 
     @Test
-    fun downloadsAreHttpOfAKnownKindWithAPlainName() {
-        Checks.download(PluginDownload("https://example.com/a.zip", PluginContract.DOWNLOAD_ZIP, fileName = "Artist - Album"))
-        Checks.download(PluginDownload("https://example.com/a.flac", PluginContract.DOWNLOAD_FILE))
-        refused { Checks.download(PluginDownload("https://example.com/a", "tarball")) }
-        refused { Checks.download(PluginDownload("https://example.com/a", PluginContract.DOWNLOAD_FILE, fileName = "../x")) }
-        refused { Checks.download(PluginDownload("https://example.com/a", PluginContract.DOWNLOAD_FILE, fileName = "..")) }
-        refused { Checks.download(PluginDownload("content://com.example.plugin/a", PluginContract.DOWNLOAD_FILE)) }
-    }
-
-    @Test
     fun keysAndCovers() {
         assertEquals("a1", Checks.key("a1"))
         refused { Checks.key(" ") }
