@@ -118,6 +118,13 @@ Either may add `expires_at` (long, ms since the epoch), after which the host
 asks again, and `live` (boolean): a live stream gets no seeks or range
 requests. Any other scheme, `file://` included, is refused.
 
+A host may keep an answer until it expires, but when a stream fails to
+open or play (not a network failure), it forgets the answer and asks
+`resolve` again once for that track, right after, and plays the new
+answer; if that fails too, it gives up on the track (or plays another
+copy). So a plugin can expect a second `resolve` for the same track after
+a failure, and should answer it afresh (a new link, not one it cached).
+
 ### Downloads
 
 A plugin with the `download` capability downloads into its own storage,
